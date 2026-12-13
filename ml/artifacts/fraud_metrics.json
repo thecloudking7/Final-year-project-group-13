@@ -1,0 +1,12 @@
+{
+  "dataset_source": "synthetic_1pct_fraud",
+  "train_samples": 9600,
+  "test_samples": 2400,
+  "fraud_rate": 0.01,
+  "precision": 1.0,
+  "recall": 0.9167,
+  "f1": 0.9565,
+  "roc_auc": 1.0,
+  "training_seconds": 6.07,
+  "trained_at": "2026-12-10T08:33:30.197243+00:00"
+}

@@ -1,0 +1,85 @@
+{
+  "tickers": {
+    "RELIANCE.NS": {
+      "symbol": "RELIANCE.NS",
+      "data_source": "synthetic_ohlcv",
+      "rows_used": 1241,
+      "train_windows": 976,
+      "test_windows": 245,
+      "best_model": "LSTM",
+      "models": {
+        "LSTM": {
+          "rmse": 8.5335,
+          "mape": 1.1539,
+          "directional_accuracy": 54.29
+        },
+        "GRU": {
+          "rmse": 9.2731,
+          "mape": 1.2344,
+          "directional_accuracy": 54.29
+        },
+        "TemporalTransformer": {
+          "rmse": 9.108,
+          "mape": 1.2222,
+          "directional_accuracy": 52.65
+        }
+      },
+      "artifact_file": "stocks_RELIANCE_NS_best.pt"
+    },
+    "TCS.NS": {
+      "symbol": "TCS.NS",
+      "data_source": "synthetic_ohlcv",
+      "rows_used": 1241,
+      "train_windows": 976,
+      "test_windows": 245,
+      "best_model": "GRU",
+      "models": {
+        "LSTM": {
+          "rmse": 69.1369,
+          "mape": 1.0075,
+          "directional_accuracy": 45.71
+        },
+        "GRU": {
+          "rmse": 68.4436,
+          "mape": 0.9973,
+          "directional_accuracy": 50.2
+        },
+        "TemporalTransformer": {
+          "rmse": 82.0018,
+          "mape": 1.182,
+          "directional_accuracy": 53.06
+        }
+      },
+      "artifact_file": "stocks_TCS_NS_best.pt"
+    },
+    "INFY.NS": {
+      "symbol": "INFY.NS",
+      "data_source": "synthetic_ohlcv",
+      "rows_used": 1241,
+      "train_windows": 976,
+      "test_windows": 245,
+      "best_model": "LSTM",
+      "models": {
+        "LSTM": {
+          "rmse": 20.3195,
+          "mape": 1.1157,
+          "directional_accuracy": 46.94
+        },
+        "GRU": {
+          "rmse": 20.4166,
+          "mape": 1.118,
+          "directional_accuracy": 46.12
+        },
+        "TemporalTransformer": {
+          "rmse": 27.5011,
+          "mape": 1.4812,
+          "directional_accuracy": 46.94
+        }
+      },
+      "artifact_file": "stocks_INFY_NS_best.pt"
+    }
+  },
+  "training_seconds": 136.06,
+  "trained_at": "2026-12-11T08:43:46.338051+00:00",
+  "disclaimer": "Predictions are informational, not financial advice."
+}

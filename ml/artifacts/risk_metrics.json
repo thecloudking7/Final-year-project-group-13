@@ -1,0 +1,22 @@
+{
+  "dataset_source": "synthetic_credit_data",
+  "train_samples": 8000,
+  "test_samples": 2000,
+  "default_rate": 0.075,
+  "best_model": "HistGradientBoosting (LGBM fallback)",
+  "models": {
+    "HistGradientBoosting (LGBM fallback)": {
+      "roc_auc": 0.7776,
+      "precision": 0.219,
+      "recall": 0.5067
+    },
+    "RandomForest": {
+      "roc_auc": 0.7744,
+      "precision": 0.2395,
+      "recall": 0.4933
+    }
+  },
+  "training_seconds": 6.12,
+  "trained_at": "2026-12-11T09:10:05.595294+00:00",
+  "disclaimer": "Predictions are informational, not financial advice."
+}

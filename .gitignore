@@ -1,0 +1,17 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.db
+.pytest_cache/
+
+# Environment
+.env
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# ML Data & Local Artifacts (keep .gitkeep)
+ml/data/
+!ml/artifacts/.gitkeep
