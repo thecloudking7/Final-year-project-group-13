@@ -12,10 +12,6 @@ class UserRegisterRequest(BaseModel):
     email: EmailStr
     full_name: str = Field(min_length=2, max_length=120)
     password: str = Field(min_length=8, max_length=128)
-    role: UserRole = Field(
-        default=UserRole.ANALYST,
-        description="User role: analyst or admin.",
-    )
 
 
 class UserLoginRequest(BaseModel):
@@ -74,3 +70,34 @@ class UserRoleUpdateRequest(BaseModel):
             "example": {"role": "admin"},
         }
     }
+
+
+class OTPRequest(BaseModel):
+    """Request an email login OTP."""
+    email: EmailStr
+
+
+class OTPVerifyRequest(BaseModel):
+    """Verify the email login OTP."""
+    email: EmailStr
+    otp: str = Field(pattern=r"^\d{6}$")
+
+
+class OTPRequestResponse(BaseModel):
+    """Response after requesting an OTP."""
+    message: str
+    expires_in: int = 300
+
+class RegistrationOTPRequest(BaseModel):
+    """Request an OTP to verify a new registration."""
+
+    email: EmailStr
+    full_name: str = Field(min_length=2, max_length=120)
+    password: str = Field(min_length=8, max_length=128)
+
+
+class RegistrationOTPVerifyRequest(BaseModel):
+    """Verify the OTP sent during registration."""
+
+    email: EmailStr
+    otp: str = Field(pattern=r"^\d{6}$")
