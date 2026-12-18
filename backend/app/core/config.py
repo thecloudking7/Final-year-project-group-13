@@ -39,9 +39,19 @@ class Settings(BaseSettings):
 
     # CORS origins (comma-separated string or list)
     BACKEND_CORS_ORIGINS: str = (
-        "http://localhost:5173,http://127.0.0.1:5173,"
-        "http://localhost:3000,http://127.0.0.1:3000"
-    )
+    "http://localhost:5173,http://127.0.0.1:5173,"
+    "http://10.124.29.1:5173,"
+    "http://localhost:3000,http://127.0.0.1:3000"
+)
+
+    # Email OTP - Gmail SMTP settings
+    SMTP_HOST: str = "smtp.gmail.com"
+    SMTP_PORT: int = 587
+    SMTP_USERNAME: str = ""
+    SMTP_PASSWORD: str = ""
+    SMTP_FROM_EMAIL: str = ""
+    SMTP_USE_TLS: bool = True
+    SMTP_USE_SSL: bool = False
 
     model_config = SettingsConfigDict(
         env_file=".env",

@@ -1,132 +1,227 @@
+
 import React, { useState } from "react";
 import { X } from "lucide-react";
 import { api, setStoredSession } from "../services/api";
 
 export default function AuthModal({ open, onClose, onSuccess }) {
   const [authMode, setAuthMode] = useState("login");
-  const [email, setEmail] = useState("analyst@finsight.ai");
-  const [fullName, setFullName] = useState("FinSight Analyst");
-  const [password, setPassword] = useState("AnalystPass123!");
-  const [role, setRole] = useState("analyst");
+  const [registrationStep, setRegistrationStep] = useState("details");
+
+  const [email, setEmail] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [password, setPassword] = useState("");
+  const [otp, setOtp] = useState("");
+
   const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
   if (!open) return null;
 
+  function switchMode(mode) {
+    setAuthMode(mode);
+    setRegistrationStep("details");
+    setError("");
+    setMessage("");
+    setOtp("");
+  }
+
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
+    setMessage("");
     setLoading(true);
+
     try {
-      if (authMode === "register") {
-        await api.register({ email, full_name: fullName, password, role });
+      if (authMode === "login") {
+        const tokenResp = await api.login({ email, password });
+
+        setStoredSession(tokenResp);
+        onSuccess({ email: tokenResp.email, role: tokenResp.role });
+        onClose();
+      } else if (registrationStep === "details") {
+        await api.requestRegistrationOtp({
+          email,
+          full_name: fullName,
+          password,
+        });
+
+        setRegistrationStep("otp");
+        setMessage("OTP sent successfully! Check your email.");
+      } else {
+        const tokenResp = await api.verifyRegistrationOtp({
+          email,
+          otp,
+        });
+
+        setStoredSession(tokenResp);
+        onSuccess({ email: tokenResp.email, role: tokenResp.role });
+        onClose();
       }
-      const tokenResp = await api.login({ email, password });
-      setStoredSession(tokenResp);
-      onSuccess({ email: tokenResp.email, role: tokenResp.role });
-      onClose();
     } catch (err) {
-      setError(err.message);
+      setError(err.message || "Something went wrong.");
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-      <div className="relative w-full max-w-md rounded-2xl border border-indigo-500/30 bg-white p-6 shadow-2xl dark:bg-[#0a1019]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+      <div className="relative w-full max-w-md rounded-2xl border border-white/10 bg-slate-900 p-7 text-white shadow-2xl">
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close login modal"
-          className="absolute right-4 top-4 rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+          className="absolute right-5 top-5 text-slate-400 hover:text-white"
         >
-          <X className="h-4 w-4" />
+          <X size={20} />
         </button>
 
-        <div className="mb-4 flex items-center justify-between pr-6">
-          <h2 className="font-mono text-base font-bold uppercase tracking-wider">
-            {authMode === "login" ? "Terminal Access" : "Create Account"}
-          </h2>
+        <h2 className="mb-2 text-2xl font-bold">Welcome to FinSight AI</h2>
+        <p className="mb-6 text-sm text-slate-400">
+          {authMode === "login"
+            ? "Sign in to access your financial dashboard."
+            : registrationStep === "details"
+            ? "Create your FinSight AI account."
+            : "Verify your email to complete registration."}
+        </p>
+
+        <div className="mb-6 flex rounded-lg bg-slate-800 p-1">
           <button
             type="button"
-            onClick={() => setAuthMode((m) => (m === "login" ? "register" : "login"))}
-            className="font-mono text-[11px] uppercase tracking-wider text-indigo-600 hover:underline dark:text-bull"
+            onClick={() => switchMode("login")}
+            className={`flex-1 rounded-md py-2 text-sm ${
+              authMode === "login"
+                ? "bg-blue-600 text-white"
+                : "text-slate-400"
+            }`}
           >
-            {authMode === "login" ? "Register" : "Sign In"}
+            Login
+          </button>
+
+          <button
+            type="button"
+            onClick={() => switchMode("register")}
+            className={`flex-1 rounded-md py-2 text-sm ${
+              authMode === "register"
+                ? "bg-blue-600 text-white"
+                : "text-slate-400"
+            }`}
+          >
+            Register
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-3">
-          {authMode === "register" && (
-            <>
-              <div>
-                <label className="block font-mono text-[10px] uppercase tracking-widest text-slate-500">
-                  Full Name
-                </label>
-                <input
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  required
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-transparent px-3 py-2 text-sm dark:border-indigo-500/30"
-                />
-              </div>
-              <div>
-                <label className="block font-mono text-[10px] uppercase tracking-widest text-slate-500">
-                  Role
-                </label>
-                <select
-                  value={role}
-                  onChange={(e) => setRole(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-indigo-500/30 dark:bg-[#05080c]"
-                >
-                  <option value="analyst">Analyst</option>
-                  <option value="admin">Admin</option>
-                </select>
-              </div>
-            </>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {authMode === "register" && registrationStep === "details" && (
+            <div>
+              <label className="mb-1 block text-sm text-slate-300">
+                Full Name
+              </label>
+              <input
+                type="text"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                required
+                minLength={2}
+                maxLength={120}
+                placeholder="Enter your full name"
+                className="w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 outline-none focus:border-blue-500"
+              />
+            </div>
           )}
 
           <div>
-            <label className="block font-mono text-[10px] uppercase tracking-widest text-slate-500">
-              Email
+            <label className="mb-1 block text-sm text-slate-300">
+              Email Address
             </label>
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="mt-1 w-full rounded-lg border border-slate-300 bg-transparent px-3 py-2 text-sm dark:border-indigo-500/30"
+              placeholder="Enter your email"
+              readOnly={authMode === "register" && registrationStep === "otp"}
+              className="w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 outline-none focus:border-blue-500"
             />
           </div>
 
-          <div>
-            <label className="block font-mono text-[10px] uppercase tracking-widest text-slate-500">
-              Password
-            </label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              minLength={8}
-              className="mt-1 w-full rounded-lg border border-slate-300 bg-transparent px-3 py-2 text-sm dark:border-indigo-500/30"
-            />
-          </div>
+          {authMode === "register" && registrationStep === "otp" ? (
+            <div>
+              <label className="mb-1 block text-sm text-slate-300">
+                Email OTP
+              </label>
+              <input
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                value={otp}
+                onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                required
+                minLength={6}
+                maxLength={6}
+                pattern="[0-9]{6}"
+                placeholder="Enter 6-digit OTP"
+                className="w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 tracking-widest outline-none focus:border-blue-500"
+              />
+            </div>
+          ) : (
+            <div>
+              <label className="mb-1 block text-sm text-slate-300">
+                Password
+              </label>
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                minLength={8}
+                maxLength={128}
+                placeholder="Enter your password"
+                className="w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 outline-none focus:border-blue-500"
+              />
+            </div>
+          )}
 
-          {error && <p className="font-mono text-xs text-bear">{error}</p>}
+          {error && (
+            <p className="rounded-lg bg-red-500/10 p-3 text-sm text-red-400">
+              {error}
+            </p>
+          )}
+
+          {message && (
+            <p className="rounded-lg bg-green-500/10 p-3 text-sm text-green-400">
+              {message}
+            </p>
+          )}
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-lg border border-bull/50 bg-bull/15 px-4 py-2 font-mono text-xs font-semibold uppercase tracking-widest text-emerald-700 hover:bg-bull/25 dark:text-bull disabled:opacity-50"
+            className="w-full rounded-lg bg-blue-600 py-3 font-semibold text-white transition hover:bg-blue-500 disabled:opacity-50"
           >
             {loading
-              ? "Authenticating..."
+              ? "Please wait..."
               : authMode === "login"
-              ? "Authenticate JWT"
-              : "Register & Authenticate"}
+              ? "Login"
+              : registrationStep === "details"
+              ? "Send Verification OTP"
+              : "Verify OTP & Create Account"}
           </button>
+
+          {authMode === "register" && registrationStep === "otp" && (
+            <button
+              type="button"
+              onClick={() => {
+                setRegistrationStep("details");
+                setOtp("");
+                setMessage("");
+                setError("");
+              }}
+              className="w-full text-sm text-slate-400 hover:text-white"
+            >
+              Go back and edit details
+            </button>
+          )}
         </form>
       </div>
     </div>

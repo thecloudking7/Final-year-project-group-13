@@ -49,11 +49,24 @@ export const api = {
   health: () => apiRequest(`${API_BASE}/health`),
   getMarketSentiment: (universe = "nifty50") =>
     apiRequest(`${API_BASE}/api/market/sentiment?universe=${encodeURIComponent(universe)}`),
-  register: (payload) =>
+    register: (payload) =>
     apiRequest(`${API_V1}/auth/register`, {
       method: "POST",
       body: JSON.stringify(payload),
     }),
+
+  requestRegistrationOtp: (payload) =>
+    apiRequest(`${API_V1}/auth/register/request-otp`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  verifyRegistrationOtp: (payload) =>
+    apiRequest(`${API_V1}/auth/register/verify-otp`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
   login: (payload) =>
     apiRequest(`${API_V1}/auth/login`, {
       method: "POST",
